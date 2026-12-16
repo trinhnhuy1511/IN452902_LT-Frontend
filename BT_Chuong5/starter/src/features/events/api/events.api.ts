@@ -9,27 +9,26 @@ import { toCreateEventDto, toEvent, toEventQueryDto } from '../model/event.mappe
 // Tầng api: biết URL và DTO; trả về MODEL cho tầng hook. Không biết gì về React.
 export const eventsApi = {
   async list(query: EventQuery, signal?: AbortSignal): Promise<Paged<EventItem>> {
-    void [query, signal]
-    throw new Error('TODO(ch5-T3): viết eventsApi.list')
+    const res = await httpClient.get('/api/events', { params: toEventQueryDto(query), signal })
+    const page = parseResponse(pagedSchema(eventDtoSchema), res.data)
+    return { ...page, items: page.items.map(toEvent) }
   },
 
   async getById(id: string, signal?: AbortSignal): Promise<EventItem> {
-    void [id, signal]
-    throw new Error('TODO(ch5-T3): viết eventsApi.getById')
+    const res = await httpClient.get(`/api/events/${id}`, { signal })
+    return toEvent(parseResponse(eventDtoSchema, res.data))
   },
 
   async create(values: EventFormValues): Promise<EventItem> {
-    void [values]
-    throw new Error('TODO(ch5-T6): viết eventsApi.create')
+    const res = await httpClient.post('/api/events', toCreateEventDto(values))
+    return toEvent(parseResponse(eventDtoSchema, res.data))
   },
 
   async update(id: string, values: EventFormValues): Promise<void> {
-    void [id, values]
-    throw new Error('TODO(ch5-T6): viết eventsApi.update')
+    await httpClient.put(`/api/events/${id}`, toCreateEventDto(values))
   },
 
   async remove(id: string): Promise<void> {
-    void id
-    throw new Error('TODO(ch5-T6): viết eventsApi.remove')
+    await httpClient.delete(`/api/events/${id}`)
   },
 }

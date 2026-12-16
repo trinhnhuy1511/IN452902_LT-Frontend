@@ -4,13 +4,28 @@ import type { EventFormInput, EventFormValues } from './event-form.schema'
 
 // Mapper: chỗ DUY NHẤT biết tên trường của server. Đổi backend → chỉ sửa DTO + mapper.
 export function toEvent(dto: EventDto): EventItem {
-  void dto
-  throw new Error('TODO(ch5-T3): viết toEvent')
+  return {
+    id: dto.id,
+    title: dto.name,
+    description: dto.description,
+    clubId: dto.clubId,
+    location: dto.location,
+    startAt: new Date(dto.startTime),
+    capacity: dto.capacity,
+    registeredCount: dto.registeredCount,
+    createdAt: new Date(dto.createdAt),
+  }
 }
 
 export function toCreateEventDto(values: EventFormValues): CreateEventDto {
-  void values
-  throw new Error('TODO(ch5-T3): viết toCreateEventDto')
+  return {
+    name: values.title.trim(),
+    description: values.description.trim(),
+    clubId: values.clubId,
+    location: values.location.trim(),
+    startTime: values.startAt.toISOString(),
+    capacity: values.capacity,
+  }
 }
 
 export function toEventQueryDto(query: EventQuery): EventQueryDto {
