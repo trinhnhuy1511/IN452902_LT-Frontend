@@ -19,15 +19,29 @@ export function normalizeAxiosError(error: unknown): unknown {
  * Gắn interceptor vào một axios instance. Trả về hàm gỡ interceptor (dùng trong test).
  */
 export function setupInterceptors(client: AxiosInstance, hooks: AuthHooks): () => void {
+  // 1. Request: có token thì gắn header Authorization
   const requestId = client.interceptors.request.use((config) => {
     const token = hooks.getToken()
     if (token) config.headers.set('Authorization', `Bearer ${token}`)
     return config
   })
+
+  const retryWithNewToken = hooks.refresh ? createRefreshHandler(client, hooks.refresh) : null
+
+  // 2. Response: thành công thì cho qua; lỗi thì chuẩn hoá về ApiError
   const responseId = client.interceptors.response.use(
     (response) => response,
     async (error: unknown) => {
+      if (retryWithNewToken && axios.isAxiosError(error) && canRetry(error.config, error.response?.status)) {
+        try {
+          return await retryWithNewToken(error.config!)
+        } catch {
+          // refresh thất bại → rơi xuống xử lý 401 bên dưới
+        }
+      }
       const normalized = normalizeAxiosError(error)
+      // 401 khi đang có token = token hết hạn/không hợp lệ → đăng xuất.
+      // Bỏ qua /api/auth/* (vd. đăng nhập sai mật khẩu không phải là "hết phiên").
       const isAuthCall = axios.isAxiosError(error) && isAuthUrl(error.config?.url)
       if (normalized instanceof ApiError && normalized.status === 401 && hooks.getToken() && !isAuthCall) {
         hooks.onLogout()
@@ -35,13 +49,14 @@ export function setupInterceptors(client: AxiosInstance, hooks: AuthHooks): () =
       throw normalized
     },
   )
+
   return () => {
     client.interceptors.request.eject(requestId)
     client.interceptors.response.eject(responseId)
   }
 }
 
-export function isAuthUrl(url: string | undefined): boolean {
+function isAuthUrl(url: string | undefined): boolean {
   return url?.startsWith('/api/auth/') ?? false
 }
 
@@ -49,7 +64,7 @@ export function isAuthUrl(url: string | undefined): boolean {
 
 const retried = new WeakSet<InternalAxiosRequestConfig>()
 
-export function canRetry(config: InternalAxiosRequestConfig | undefined, status: number | undefined): boolean {
+function canRetry(config: InternalAxiosRequestConfig | undefined, status: number | undefined): boolean {
   return (
     status === 401 &&
     config !== undefined &&
@@ -59,10 +74,17 @@ export function canRetry(config: InternalAxiosRequestConfig | undefined, status:
 }
 
 export function createRefreshHandler(client: AxiosInstance, refresh: () => Promise<string>) {
+  // Nhiều request cùng gặp 401: chỉ gọi refresh MỘT lần, các request còn lại
+  // chờ chung promise này (hàng đợi), xong thì cùng gửi lại với token mới.
+  let pending: Promise<string> | null = null
+
   return async (config: InternalAxiosRequestConfig) => {
-    void client
-    void refresh
-    void config
-    throw new Error('TODO(ch5-T7)')
+    pending ??= refresh().finally(() => {
+      pending = null
+    })
+    const token = await pending
+    retried.add(config)
+    config.headers.set('Authorization', `Bearer ${token}`)
+    return client.request(config)
   }
 }
