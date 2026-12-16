@@ -19,9 +19,26 @@ export function normalizeAxiosError(error: unknown): unknown {
  * Gắn interceptor vào một axios instance. Trả về hàm gỡ interceptor (dùng trong test).
  */
 export function setupInterceptors(client: AxiosInstance, hooks: AuthHooks): () => void {
-  void client
-  void hooks
-  return () => {}
+  const requestId = client.interceptors.request.use((config) => {
+    const token = hooks.getToken()
+    if (token) config.headers.set('Authorization', `Bearer ${token}`)
+    return config
+  })
+  const responseId = client.interceptors.response.use(
+    (response) => response,
+    async (error: unknown) => {
+      const normalized = normalizeAxiosError(error)
+      const isAuthCall = axios.isAxiosError(error) && isAuthUrl(error.config?.url)
+      if (normalized instanceof ApiError && normalized.status === 401 && hooks.getToken() && !isAuthCall) {
+        hooks.onLogout()
+      }
+      throw normalized
+    },
+  )
+  return () => {
+    client.interceptors.request.eject(requestId)
+    client.interceptors.response.eject(responseId)
+  }
 }
 
 export function isAuthUrl(url: string | undefined): boolean {
