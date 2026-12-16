@@ -4,9 +4,10 @@ import { memberDtoSchema, tokenResponseSchema, type LoginRequestDto, type Regist
 import { toMember, type Member } from '../model/member'
 
 export const authApi = {
+  // Trả access token; refresh token server tự đặt vào cookie httpOnly (JS không đọc được)
   async login(body: LoginRequestDto): Promise<string> {
-    void body
-    throw new Error('TODO(ch5-T5): viết authApi.login')
+    const res = await httpClient.post('/api/auth/login', body)
+    return parseResponse(tokenResponseSchema, res.data).accessToken
   },
 
   async register(body: RegisterRequestDto): Promise<Member> {
@@ -25,6 +26,7 @@ export const authApi = {
   },
 
   async me(): Promise<Member> {
-    throw new Error('TODO(ch5-T5): viết authApi.me')
+    const res = await httpClient.get('/api/members/me')
+    return toMember(parseResponse(memberDtoSchema, res.data))
   },
 }
