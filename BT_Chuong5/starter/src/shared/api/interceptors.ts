@@ -1,0 +1,51 @@
+import axios, { type AxiosInstance, type InternalAxiosRequestConfig } from 'axios'
+import { ApiError, toApiError } from './api-error'
+
+export type AuthHooks = {
+  getToken: () => string | null
+  onLogout: () => void
+  // ★ Có hàm refresh thì gặp 401 sẽ xin access token mới rồi gửi lại request
+  refresh?: () => Promise<string>
+}
+
+// AxiosError → ApiError. Request bị huỷ (AbortController) thì giữ nguyên để TanStack Query tự xử lý.
+export function normalizeAxiosError(error: unknown): unknown {
+  if (error instanceof ApiError || axios.isCancel(error)) return error
+  if (axios.isAxiosError(error)) return toApiError(error.response?.status, error.response?.data)
+  return error
+}
+
+/**
+ * Gắn interceptor vào một axios instance. Trả về hàm gỡ interceptor (dùng trong test).
+ */
+export function setupInterceptors(client: AxiosInstance, hooks: AuthHooks): () => void {
+  void client
+  void hooks
+  return () => {}
+}
+
+export function isAuthUrl(url: string | undefined): boolean {
+  return url?.startsWith('/api/auth/') ?? false
+}
+
+// ---------- ★ Refresh token + hàng đợi (mở rộng, rubric không bắt buộc) ----------
+
+const retried = new WeakSet<InternalAxiosRequestConfig>()
+
+export function canRetry(config: InternalAxiosRequestConfig | undefined, status: number | undefined): boolean {
+  return (
+    status === 401 &&
+    config !== undefined &&
+    !retried.has(config) && // mỗi request chỉ thử lại một lần
+    !isAuthUrl(config.url) // không refresh cho chính login/refresh/logout
+  )
+}
+
+export function createRefreshHandler(client: AxiosInstance, refresh: () => Promise<string>) {
+  return async (config: InternalAxiosRequestConfig) => {
+    void client
+    void refresh
+    void config
+    throw new Error('TODO(ch5-T7)')
+  }
+}
