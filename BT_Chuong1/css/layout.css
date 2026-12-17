@@ -1,0 +1,175 @@
+/* ==========================================================================
+   layout.css — khung trang: container, header, footer, lưới nội dung
+   Mobile-first: CSS ngoài @media là giao diện điện thoại.
+   Chỉ dùng 2 mốc: @media (width >= 40rem) và @media (width >= 64rem).
+   Tra tên class trong README.md (mục "Class có sẵn trong HTML").
+   ========================================================================== */
+
+.container {
+  inline-size: 100%;
+  max-inline-size: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.site-header {
+  background: var(--color-header-bg);
+  color: var(--color-header-text);
+  z-index: 10;
+}
+
+.site-header__inner,
+.site-nav__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.site-header__inner {
+  padding-block: var(--space-3);
+}
+
+.site-nav {
+  flex: 1 1 24rem;
+}
+
+.site-nav__list {
+  justify-content: flex-end;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer {
+  background: var(--color-header-bg);
+  color: var(--color-header-text);
+  font-size: var(--text-sm);
+}
+
+.site-footer a {
+  color: inherit;
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-6);
+}
+
+.page {
+  padding-block: var(--space-8);
+}
+
+.page--narrow {
+  max-inline-size: 48rem;
+}
+
+.page__intro {
+  max-inline-size: 60ch;
+  margin-block: var(--space-3) var(--space-6);
+  color: var(--color-text-muted);
+}
+
+.section {
+  padding-block: var(--space-8);
+}
+
+.section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: var(--space-6);
+  margin-block: var(--space-6);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--color-primary), var(--palette-blue-900));
+  color: var(--palette-white);
+  overflow: hidden;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+}
+
+@media (width >= 40rem) {
+  .container {
+    padding-inline: var(--space-6);
+  }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+  }
+}
+
+@media (width >= 64rem) {
+  .site-footer__inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hero {
+    grid-template-columns: 1.1fr 0.9fr;
+  }
+
+  .detail {
+    grid-template-columns: 2fr 1fr;
+    grid-template-areas:
+      "head head"
+      "media info"
+      "content info"
+      "prep info"
+      "foot foot";
+  }
+
+  .detail__head {
+    grid-area: head;
+  }
+
+  .detail__media {
+    grid-area: media;
+  }
+
+  .detail__info {
+    grid-area: info;
+  }
+
+  .detail__content {
+    grid-area: content;
+  }
+
+  .detail__prep {
+    grid-area: prep;
+  }
+
+  .detail__foot {
+    grid-area: foot;
+  }
+
+  .detail__info {
+    align-self: start;
+    position: sticky;
+    top: calc(4.75rem + var(--space-4));
+  }
+}

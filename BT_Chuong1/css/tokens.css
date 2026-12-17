@@ -1,0 +1,93 @@
+/* ==========================================================================
+   tokens.css — Design token của EduHub Web
+   Mọi tệp khác chỉ dùng var(--…) khai báo ở đây, không viết mã màu trực tiếp.
+   Ch04 sẽ chép các token này sang @theme của Tailwind.
+   ========================================================================== */
+
+:root {
+  /* Bảng màu gốc của dự án (cho sẵn) */
+  --palette-blue-900: #001d45;   /* tối */
+  --palette-blue-700: #003f87;   /* chính */
+  --palette-blue-50: #f0f7ff;    /* nền */
+  --palette-cyan-500: #00c4cc;   /* nhấn */
+  --palette-ink: #1a1a2e;        /* chữ */
+  --palette-white: #ffffff;
+
+  /* Màu theo vai trò (semantic) */
+  --color-primary: var(--palette-blue-700);
+  --color-on-primary: var(--palette-white);
+  --color-accent: var(--palette-cyan-500);
+  --color-bg: var(--palette-blue-50);
+  --color-surface: var(--palette-white);
+  --color-text: var(--palette-ink);
+  --color-text-muted: #5f6675;
+  --color-border: #d7e1ee;
+  --color-link: var(--palette-blue-700);
+  --color-focus: var(--palette-cyan-500);
+  --color-warning: #9a6700;
+  --color-warning-bg: #fff4d6;
+  --color-danger: #b42318;
+  --color-success: #166534;
+  --color-header-bg: var(--palette-blue-900);
+  --color-header-text: var(--palette-white);
+
+  /* Chữ */
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: clamp(1.875rem, 4vw, 2.25rem);
+
+  /* Khoảng cách theo thang 4px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Bo góc, đổ bóng và chuyển động */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px rgb(26 26 46 / 8%);
+  --shadow-md: 0 4px 12px rgb(26 26 46 / 12%);
+  --shadow-lg: 0 12px 28px rgb(26 26 46 / 16%);
+  --container-max: 72rem;
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+
+  /* Ghi chú breakpoint (không dùng var() trong @media) */
+  --breakpoint-sm: 40rem; /* 640px */
+  --breakpoint-lg: 64rem; /* 1024px */
+
+  color-scheme: light dark;
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-primary: #60a5fa;
+    --color-on-primary: #001d45;
+    --color-accent: #22d3ee;
+    --color-bg: #0b1220;
+    --color-surface: #111827;
+    --color-text: #f8fafc;
+    --color-text-muted: #cbd5e1;
+    --color-border: #334155;
+    --color-link: #7dd3fc;
+    --color-focus: #22d3ee;
+    --color-warning: #facc15;
+    --color-warning-bg: #3a3100;
+    --color-danger: #f87171;
+    --color-success: #86efac;
+    --color-header-bg: #06182d;
+    --color-header-text: #ffffff;
+  }
+}
