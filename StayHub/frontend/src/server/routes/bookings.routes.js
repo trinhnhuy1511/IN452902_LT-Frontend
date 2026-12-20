@@ -173,6 +173,10 @@ export function createBookingsRouter(db, options = {}) {
                 db.exec('ROLLBACK');
                 return res.status(400).json({ error: 'Phòng này hiện đang tạm ngưng nhận khách.' });
             }
+            if (room.approval_status !== 'approved') {
+                db.exec('ROLLBACK');
+                return res.status(400).json({ error: 'Homestay này chưa được quản trị viên duyệt.' });
+            }
             if (guestsCount > unit.max_guests) {
                 db.exec('ROLLBACK');
                 return res.status(400).json({

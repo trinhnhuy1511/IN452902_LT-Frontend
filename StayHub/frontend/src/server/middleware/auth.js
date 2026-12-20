@@ -2,7 +2,7 @@ import { verifyToken } from '../utils/auth.js';
 
 export function authenticate(db) {
   const getUserStmt = db.prepare(
-    'SELECT id, name, email, role, phone, created_at FROM users WHERE id = ?'
+    'SELECT id, name, email, role, phone, is_active, created_at FROM users WHERE id = ?'
   );
 
   return (req, res, next) => {
@@ -21,6 +21,9 @@ export function authenticate(db) {
     if (!user) {
       return res.status(401).json({ error: 'Tài khoản không tồn tại.' });
     }
+    if (!Number(user.is_active)) {
+      return res.status(403).json({ error: 'Tài khoản của bạn đã bị khóa.' });
+    }
 
     req.user = user;
     next();
@@ -33,7 +36,7 @@ export function requireRole(role) {
       return res.status(401).json({ error: 'Vui lòng đăng nhập để tiếp tục.' });
     }
     if (req.user.role !== role) {
-      const roleLabel = role === 'host' ? 'Chủ homestay' : 'Khách đặt phòng';
+      const roleLabel = role === 'host' ? 'Chủ homestay' : role === 'admin' ? 'Quản trị viên' : 'Khách đặt phòng';
       return res.status(403).json({
         error: `Chức năng này chỉ dành cho tài khoản ${roleLabel}.`,
       });

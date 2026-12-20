@@ -115,13 +115,18 @@ export function createAuthRouter(db, options = {}) {
             const normalizedEmail = String(email).trim().toLowerCase();
 
             const row = db.prepare(`
-        SELECT id, name, email, password_hash, role, phone, created_at
+        SELECT id, name, email, password_hash, role, phone, is_active, created_at
         FROM users WHERE email = ?
       `).get(normalizedEmail);
 
             if (!row || !verifyPassword(String(password), row.password_hash)) {
                 return res.status(401).json({
                     error: 'Email hoặc mật khẩu không chính xác.'
+                });
+            }
+            if (!Number(row.is_active)) {
+                return res.status(403).json({
+                    error: 'Tài khoản của bạn đã bị khóa.'
                 });
             }
 
@@ -149,7 +154,7 @@ export function createAuthRouter(db, options = {}) {
             const claims = await (options.verifyGoogleCredential || verifyGoogleCredential)(credential);
             const email = String(claims.email).trim().toLowerCase();
             let user = db.prepare(`
-                SELECT id, name, email, role, phone, created_at
+                SELECT id, name, email, role, phone, is_active, created_at
                 FROM users WHERE email = ?
             `).get(email);
 
@@ -163,9 +168,12 @@ export function createAuthRouter(db, options = {}) {
                     VALUES (?, ?, ?, 'guest')
                 `).run(name, email, passwordHash);
                 user = db.prepare(`
-                    SELECT id, name, email, role, phone, created_at
+                    SELECT id, name, email, role, phone, is_active, created_at
                     FROM users WHERE id = ?
                 `).get(result.lastInsertRowid);
+            }
+            if (!Number(user.is_active)) {
+                return res.status(403).json({ error: 'Tài khoản của bạn đã bị khóa.' });
             }
 
             const token = signToken({ sub: user.id, role: user.role });

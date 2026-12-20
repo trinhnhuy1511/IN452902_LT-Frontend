@@ -73,7 +73,7 @@ export function createReviewsRouter(db) {
         FROM reviews rv
         JOIN users u ON u.id = rv.guest_id
         JOIN bookings b ON b.id = rv.booking_id
-        WHERE rv.room_id = ?
+        WHERE rv.room_id = ? AND rv.is_hidden = 0
         ORDER BY rv.created_at DESC, rv.id DESC
       `)
       .all(roomId);
@@ -82,7 +82,7 @@ export function createReviewsRouter(db) {
       .prepare(`
         SELECT COALESCE(AVG(rating), 0) AS avg_rating, COUNT(*) AS review_count
         FROM reviews
-        WHERE room_id = ?
+        WHERE room_id = ? AND is_hidden = 0
       `)
       .get(roomId);
 

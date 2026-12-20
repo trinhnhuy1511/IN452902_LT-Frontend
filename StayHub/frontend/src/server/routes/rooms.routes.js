@@ -26,7 +26,7 @@ export function createRoomsRouter(db) {
             sort = 'newest',
         } = req.query;
 
-        const conditions = ['r.is_active = 1'];
+        const conditions = ["r.is_active = 1", "r.approval_status = 'approved'"];
         const params = [];
 
         if (q && String(q).trim()) {
@@ -122,7 +122,7 @@ export function createRoomsRouter(db) {
         COUNT(rv.id) AS review_count
       FROM rooms r
       JOIN users u ON u.id = r.host_id
-      LEFT JOIN reviews rv ON rv.room_id = r.id
+      LEFT JOIN reviews rv ON rv.room_id = r.id AND rv.is_hidden = 0
       WHERE ${conditions.join(' AND ')}
       GROUP BY r.id
       ORDER BY ${orderBy}
@@ -164,7 +164,7 @@ export function createRoomsRouter(db) {
           ) AS active_bookings_count
         FROM rooms r
         JOIN users u ON u.id = r.host_id
-        LEFT JOIN reviews rv ON rv.room_id = r.id
+        LEFT JOIN reviews rv ON rv.room_id = r.id AND rv.is_hidden = 0
         WHERE r.host_id = ?
         GROUP BY r.id
         ORDER BY r.created_at DESC, r.id DESC
@@ -197,8 +197,8 @@ export function createRoomsRouter(db) {
           COUNT(rv.id) AS review_count
         FROM rooms r
         JOIN users u ON u.id = r.host_id
-        LEFT JOIN reviews rv ON rv.room_id = r.id
-        WHERE r.id = ?
+        LEFT JOIN reviews rv ON rv.room_id = r.id AND rv.is_hidden = 0
+        WHERE r.id = ? AND r.approval_status = 'approved'
         GROUP BY r.id
       `)
             .get(roomId);
@@ -237,7 +237,7 @@ export function createRoomsRouter(db) {
         JOIN users u ON u.id = rv.guest_id
         JOIN bookings b ON b.id = rv.booking_id
         LEFT JOIN room_units un ON un.id = b.unit_id
-        WHERE rv.room_id = ?
+        WHERE rv.room_id = ? AND rv.is_hidden = 0
         ORDER BY rv.created_at DESC, rv.id DESC
       `)
             .all(roomId);
@@ -262,8 +262,8 @@ export function createRoomsRouter(db) {
         INSERT INTO rooms (
           host_id, title, location, address, description,
           price_per_night, max_guests, bedrooms, beds, bathrooms,
-          amenities, images, is_active
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+          amenities, images, is_active, approval_status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'pending')
       `)
             .run(
                 req.user.id,
@@ -331,7 +331,7 @@ export function createRoomsRouter(db) {
           COUNT(rv.id) AS review_count
         FROM rooms r
         JOIN users u ON u.id = r.host_id
-        LEFT JOIN reviews rv ON rv.room_id = r.id
+        LEFT JOIN reviews rv ON rv.room_id = r.id AND rv.is_hidden = 0
         WHERE r.id = ?
         GROUP BY r.id
       `)
@@ -563,7 +563,7 @@ function validateRoomPayload(body = {}) {
 
     if (images.length === 0) {
         images = [
-            'https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1200&q=80',
+            'https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=600&q=60',
         ];
     }
 

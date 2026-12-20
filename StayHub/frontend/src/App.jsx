@@ -9,6 +9,7 @@ import MyBookingsPage from './pages/MyBookingsPage.jsx';
 import HostDashboardPage from './pages/HostDashboardPage.jsx';
 import FavoriteHomestaysPage from './pages/FavoriteHomestaysPage.jsx';
 import PaymentHistoryPage from './pages/PaymentHistoryPage.jsx';
+import AdminDashboardPage from './pages/AdminDashboardPage.jsx';
 import { apiRequest, getStoredToken, setStoredToken } from './api/client.js';
 
 const DEFAULT_SHORT_SLUG = '/k7m3x9';
@@ -28,7 +29,10 @@ function parseLocation() {
   if (path === '/lich-su-thanh-toan') {
     return { page: 'payment-history', roomId: null };
   }
-  if (path === '/quan-ly' || path === '/admin') {
+  if (path === '/admin') {
+    return { page: 'admin-dashboard', roomId: null };
+  }
+  if (path === '/quan-ly') {
     return { page: 'host-dashboard', roomId: null };
   }
   return { page: 'home', roomId: null };
@@ -39,6 +43,7 @@ function routeToPath(page, roomId, homeBase = '/') {
   if (page === 'my-bookings') return '/chuyen-di';
   if (page === 'favorite-homestays') return '/yeu-thich';
   if (page === 'payment-history') return '/lich-su-thanh-toan';
+  if (page === 'admin-dashboard') return '/admin';
   if (page === 'host-dashboard') return '/quan-ly';
   return homeBase;
 }
@@ -168,6 +173,9 @@ export default function App() {
     if (loggedUser.role === 'host' && page === 'my-bookings') {
       setPage('host-dashboard');
       syncUrl('host-dashboard', null, true);
+    } else if (loggedUser.role === 'admin') {
+      setPage('admin-dashboard');
+      syncUrl('admin-dashboard', null, true);
     } else if (loggedUser.role === 'guest' && page === 'host-dashboard') {
       setPage('my-bookings');
       syncUrl('my-bookings', null, true);
@@ -181,7 +189,7 @@ export default function App() {
   function handleLogout() {
     setStoredToken('');
     setUser(null);
-    if (page === 'my-bookings' || page === 'host-dashboard' || page === 'favorite-homestays' || page === 'payment-history') {
+    if (page === 'my-bookings' || page === 'host-dashboard' || page === 'admin-dashboard' || page === 'favorite-homestays' || page === 'payment-history') {
       setPage('home');
       syncUrl('home', null, true);
     }
@@ -207,6 +215,11 @@ export default function App() {
     }
     if (nextPage === 'host-dashboard' && (!user || user.role !== 'host')) {
       setShowAuthModal(true);
+      return;
+    }
+    if (nextPage === 'admin-dashboard' && (!user || user.role !== 'admin')) {
+      if (user) notify('Mục này chỉ dành cho tài khoản quản trị.', 'error');
+      else setShowAuthModal(true);
       return;
     }
     setPage(nextPage);
@@ -277,6 +290,8 @@ export default function App() {
           <MyBookingsPage onSelectRoom={(id) => handleSelectRoom(id)} notify={notify} />
         ) : page === 'host-dashboard' && user?.role === 'host' ? (
           <HostDashboardPage onSelectRoom={(id) => handleSelectRoom(id)} notify={notify} />
+        ) : page === 'admin-dashboard' && user?.role === 'admin' ? (
+          <AdminDashboardPage notify={notify} />
         ) : page === 'favorite-homestays' && user?.role === 'guest' ? (
           <FavoriteHomestaysPage
             favoriteIds={favoriteIds}

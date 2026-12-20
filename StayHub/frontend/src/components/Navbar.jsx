@@ -15,6 +15,7 @@ import {
   X,
   Bell,
   DoorOpen,
+  ShieldCheck,
 } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { formatDateVN } from '../utils/format.js';
@@ -211,8 +212,8 @@ export default function Navbar({
               >
                 <UserCheck size={15} color="#93c5fd" />
                 <span style={{ fontWeight: 700 }}>{user.name}</span>
-                <span className={`role-chip ${user.role === 'host' ? 'host' : ''}`}>
-                  {user.role === 'host' ? 'Chủ nhà' : 'Khách'}
+                <span className={`role-chip ${user.role === 'host' || user.role === 'admin' ? 'host' : ''}`}>
+                  {user.role === 'host' ? 'Chủ nhà' : user.role === 'admin' ? 'Quản trị' : 'Khách'}
                 </span>
                 <ChevronDown size={15} color="#bfdbfe" />
               </button>
@@ -247,7 +248,7 @@ export default function Navbar({
                         <ReceiptText size={16} /> Lịch sử chuyển khoản & đặt cọc
                       </button>
                     </>
-                  ) : (
+                  ) : user.role === 'host' ? (
                     <button
                       type="button"
                       className="dropdown-item"
@@ -255,7 +256,15 @@ export default function Navbar({
                     >
                       <Building2 size={16} /> Giao diện Admin Homestay
                     </button>
-                  )}
+                  ) : user.role === 'admin' ? (
+                    <button
+                      type="button"
+                      className="dropdown-item"
+                      onClick={() => go('admin-dashboard')}
+                    >
+                      <ShieldCheck size={16} /> Bảng điều khiển Quản trị
+                    </button>
+                  ) : null}
 
                   <div className="dropdown-divider" />
 
@@ -316,8 +325,8 @@ export default function Navbar({
                 </div>
                 <div className="mobile-user-actions">
                   {user.role === 'host' && <HostNotifications onNavigate={go} />}
-                  <span className={`role-chip ${user.role === 'host' ? 'host' : ''}`}>
-                    {user.role === 'host' ? 'Chủ nhà' : 'Khách'}
+                  <span className={`role-chip ${user.role === 'host' || user.role === 'admin' ? 'host' : ''}`}>
+                    {user.role === 'host' ? 'Chủ nhà' : user.role === 'admin' ? 'Quản trị' : 'Khách'}
                   </span>
                 </div>
               </div>
@@ -352,6 +361,16 @@ export default function Navbar({
               >
                 <Building2 size={18} />
                 Admin Homestay
+              </button>
+            )}
+
+            {user?.role === 'admin' && (
+              <button
+                className={`mobile-nav-item ${currentPage === 'admin-dashboard' ? 'active' : ''}`}
+                onClick={() => go('admin-dashboard')}
+              >
+                <ShieldCheck size={18} />
+                Bảng điều khiển Quản trị
               </button>
             )}
 

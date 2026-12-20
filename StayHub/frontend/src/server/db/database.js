@@ -13,8 +13,9 @@ export function createDatabase(sqlDb) {
       name TEXT NOT NULL,
       email TEXT NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
-      role TEXT NOT NULL CHECK(role IN ('guest', 'host')),
+      role TEXT NOT NULL CHECK(role IN ('guest', 'host', 'admin')),
       phone TEXT DEFAULT '',
+      is_active INTEGER NOT NULL DEFAULT 1,
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
@@ -119,6 +120,59 @@ export function createDatabase(sqlDb) {
     CREATE INDEX IF NOT EXISTS idx_reviews_room
       ON reviews(room_id, created_at);
   `);
+
+    // Safe migrations for existing local databases.
+    const userCols = db.prepare("PRAGMA table_info('users')").all().map((c) => c.name);
+    if (!userCols.includes('is_active')) {
+        db.exec('ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1');
+    }
+
+    // Older user tables only allow guest/host in their CHECK constraint.
+    // Rebuild once so the single admin role can be stored safely.
+    const userSql = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'").get()?.sql || '';
+    if (userSql.includes("'host'") && !userSql.includes("'admin'")) {
+        db.exec('PRAGMA foreign_keys = OFF;');
+        db.exec('BEGIN');
+        try {
+            db.exec(`
+              CREATE TABLE users_new (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL CHECK(role IN ('guest', 'host', 'admin')),
+                phone TEXT DEFAULT '',
+                is_active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+              );
+              INSERT INTO users_new (id, name, email, password_hash, role, phone, is_active, created_at)
+              SELECT id, name, email, password_hash, role, phone,
+                COALESCE(is_active, 1), created_at
+              FROM users;
+              DROP TABLE users;
+              ALTER TABLE users_new RENAME TO users;
+            `);
+            db.exec('COMMIT');
+        } catch (error) {
+            db.exec('ROLLBACK');
+            throw error;
+        } finally {
+            db.exec('PRAGMA foreign_keys = ON;');
+        }
+    }
+
+    const roomCols = db.prepare("PRAGMA table_info('rooms')").all().map((c) => c.name);
+    if (!roomCols.includes('approval_status')) {
+        db.exec("ALTER TABLE rooms ADD COLUMN approval_status TEXT NOT NULL DEFAULT 'approved'");
+    }
+    if (!roomCols.includes('approved_at')) {
+        db.exec('ALTER TABLE rooms ADD COLUMN approved_at TEXT');
+    }
+
+    const reviewCols = db.prepare("PRAGMA table_info('reviews')").all().map((c) => c.name);
+    if (!reviewCols.includes('is_hidden')) {
+        db.exec('ALTER TABLE reviews ADD COLUMN is_hidden INTEGER NOT NULL DEFAULT 0');
+    }
 
     // Safe migration for existing databases created before early-checkout refund columns
     const bookingCols = db

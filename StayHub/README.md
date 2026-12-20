@@ -29,3 +29,4 @@ Mật khẩu: `123456`
 |---|---|
 | Chủ homestay | `host@navystay.vn`, `nam.host@navystay.vn` |
 | Khách | `guest@navystay.vn`, `bao.guest@navystay.vn` |
+| Quản trị viên duy nhất | `admin@navystay.vn` |

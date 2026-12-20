@@ -722,7 +722,7 @@ export default function HostDashboardPage({ onSelectRoom, notify }) {
                     onSaved={(saved, isEdit) => {
                         setRoomModal({ open: false, room: null });
                         notify(
-                            isEdit ? 'Đã cập nhật homestay!' : 'Đã tạo homestay. Hãy thêm các phòng để khách có thể đặt.',
+                            isEdit ? 'Đã cập nhật homestay!' : 'Đã gửi homestay đi duyệt. Nó sẽ xuất hiện trên trang chủ sau khi admin duyệt.',
                             'success'
                         );
                         loadAll(false);

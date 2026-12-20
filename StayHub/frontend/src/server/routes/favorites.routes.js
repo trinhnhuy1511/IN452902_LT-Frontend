@@ -18,8 +18,8 @@ export function createFavoritesRouter(db) {
             FROM user_favorites f
             JOIN rooms r ON r.id = f.room_id
             JOIN users h ON h.id = r.host_id
-            LEFT JOIN reviews rv ON rv.room_id = r.id
-            WHERE f.user_id = ? AND r.is_active = 1
+            LEFT JOIN reviews rv ON rv.room_id = r.id AND rv.is_hidden = 0
+            WHERE f.user_id = ? AND r.is_active = 1 AND r.approval_status = 'approved'
             GROUP BY r.id
             ORDER BY f.created_at DESC
         `).all(req.user.id);
@@ -33,7 +33,7 @@ export function createFavoritesRouter(db) {
             return res.status(400).json({ error: 'ID homestay không hợp lệ.' });
         }
 
-        const room = db.prepare('SELECT id FROM rooms WHERE id = ? AND is_active = 1').get(roomId);
+        const room = db.prepare("SELECT id FROM rooms WHERE id = ? AND is_active = 1 AND approval_status = 'approved'").get(roomId);
         if (!room) {
             return res.status(404).json({ error: 'Không tìm thấy homestay đang hoạt động.' });
         }
