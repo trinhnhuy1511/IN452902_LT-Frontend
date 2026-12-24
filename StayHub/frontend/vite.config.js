@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Frontend-only: no API proxy. `npm run build` writes static assets into dist/.
+// `npm run build` writes static assets into dist/.
 export default defineConfig({
   plugins: [react()],
   server: { port: 5173 },
